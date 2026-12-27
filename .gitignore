@@ -1,0 +1,13 @@
+# Derleme klasörleri (GitHub'a girmemeli)
+build/
+build-*/
+out/
+
+# IDE ve sistem dosyaları
+.vs/
+.vscode/
+.idea/
+*.user
+CMakeUserPresets.json
+.DS_Store
+Thumbs.db

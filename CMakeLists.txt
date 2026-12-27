@@ -7,6 +7,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(cekirdek
     src/ogrenci.cpp
+    src/degerlendirme.cpp
+    src/ders_kaydi.cpp
+    src/karne.cpp
 )
 target_include_directories(cekirdek PUBLIC include)
 

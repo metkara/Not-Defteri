@@ -10,6 +10,7 @@ add_library(cekirdek
     src/degerlendirme.cpp
     src/ders_kaydi.cpp
     src/karne.cpp
+    src/not_defteri.cpp
 )
 target_include_directories(cekirdek PUBLIC include)
 

@@ -83,6 +83,12 @@ public:
         ++boyut_;
     }
 
+    void temizle() {
+        bas_.reset();
+        son_ = nullptr;
+        boyut_ = 0;
+    }
+
     std::size_t boyut() const { return boyut_; }
     bool bosMu() const { return boyut_ == 0; }
 

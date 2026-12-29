@@ -1,8 +1,20 @@
 #include "not_defteri.hpp"
 
+#include <fstream>
+#include <sstream>
 #include <utility>
 
 namespace okul {
+
+static std::vector<std::string> satiriParcala(const std::string& satir) {
+    std::vector<std::string> parcalar;
+    std::stringstream ss(satir);
+    std::string parca;
+    while (std::getline(ss, parca, ';')) {
+        parcalar.push_back(parca);
+    }
+    return parcalar;
+}
 
 bool NotDefteri::ogrenciEkle(const Ogrenci& ogrenci) {
     if (!ogrenci.gecerliMi()) {
@@ -86,6 +98,35 @@ bool NotDefteri::notEkle(
     return true;
 }
 
+void NotDefteri::notEkleKontrollu(
+    const std::string& ogrenciNo,
+    const std::string& dersKodu,
+    std::unique_ptr<Degerlendirme> degerlendirme
+) {
+    if (degerlendirme == nullptr) {
+        throw GecersizNot("Degerlendirme bos olamaz.");
+    }
+    if (degerlendirme->agirlik() <= 0.0 || degerlendirme->agirlik() > 100.0) {
+        throw AgirlikHatasi("Agirlik 0 ile 100 arasinda olmalidir.");
+    }
+
+    Karne* karne = karneBul(ogrenciNo);
+    if (karne == nullptr) {
+        throw OgrenciBulunamadi(ogrenciNo);
+    }
+
+    DersKaydi* kayit = karne->dersBul(dersKodu);
+    if (kayit == nullptr) {
+        throw NotDefteriHatasi("Ogrenci bu derse kayitli degil: " + dersKodu);
+    }
+
+    if (kayit->toplamAgirlik() + degerlendirme->agirlik() > 100.001) {
+        throw AgirlikHatasi("Toplam ders agirligi 100'u gecemez.");
+    }
+
+    *kayit += std::move(degerlendirme);
+}
+
 const Karne* NotDefteri::karneBul(const std::string& ogrenciNo) const {
     for (const auto& k : karneler_) {
         if (k.ogrenciNo() == ogrenciNo) {
@@ -102,6 +143,14 @@ Karne* NotDefteri::karneBul(const std::string& ogrenciNo) {
         }
     }
     return nullptr;
+}
+
+const Karne& NotDefteri::karneGetir(const std::string& ogrenciNo) const {
+    const Karne* karne = karneBul(ogrenciNo);
+    if (karne == nullptr) {
+        throw OgrenciBulunamadi(ogrenciNo);
+    }
+    return *karne;
 }
 
 DersRaporu NotDefteri::dersRaporu(const std::string& dersKodu) const {
@@ -145,6 +194,97 @@ DersRaporu NotDefteri::dersRaporu(const std::string& dersKodu) const {
     }
 
     return rapor;
+}
+
+void NotDefteri::temizle() {
+    ogrenciler_.temizle();
+    dersler_.clear();
+    karneler_.clear();
+    ornekYuklendi_ = false;
+}
+
+bool NotDefteri::kaydet(const std::string& dosyaYolu) const {
+    std::ofstream dosya(dosyaYolu);
+    if (!dosya.is_open()) {
+        return false;
+    }
+
+    for (const auto& o : ogrenciler_) {
+        dosya << "OGRENCI;" << o.no() << ';' << o.ad() << ';' << o.soyad() << '\n';
+    }
+
+    for (const auto& d : dersler_) {
+        dosya << "DERS;" << d->kod << ';' << d->ad << ';' << d->kredi << '\n';
+    }
+
+    for (const auto& karne : karneler_) {
+        for (const auto& kayit : karne.kayitlar()) {
+            if (kayit.ders() == nullptr) {
+                continue;
+            }
+            dosya << "KAYIT;" << karne.ogrenciNo() << ';' << kayit.ders()->kod << '\n';
+            for (const auto& deg : kayit.bilesenler()) {
+                dosya << deg->dosyaSatiri() << ';'
+                      << karne.ogrenciNo() << ';'
+                      << kayit.ders()->kod << '\n';
+            }
+        }
+    }
+
+    return dosya.good();
+}
+
+bool NotDefteri::yukle(const std::string& dosyaYolu) {
+    std::ifstream dosya(dosyaYolu);
+    if (!dosya.is_open()) {
+        return false;
+    }
+
+    temizle();
+    std::string satir;
+    while (std::getline(dosya, satir)) {
+        if (satir.empty()) {
+            continue;
+        }
+        std::vector<std::string> p = satiriParcala(satir);
+        if (p.empty()) {
+            continue;
+        }
+
+        const std::string& etiket = p[0];
+        try {
+            if (etiket == "OGRENCI" && p.size() == 4) {
+                ogrenciEkle(Ogrenci(p[1], p[2], p[3]));
+            } else if (etiket == "DERS" && p.size() == 4) {
+                dersEkle(p[1], p[2], std::stoi(p[3]));
+            } else if (etiket == "KAYIT" && p.size() == 3) {
+                derseKaydet(p[1], p[2]);
+            } else if (etiket == "SINAV" && p.size() == 6) {
+                notEkle(
+                    p[4], p[5],
+                    std::make_unique<Sinav>(p[1], std::stod(p[2]), std::stod(p[3]))
+                );
+            } else if (etiket == "ODEV" && p.size() == 7) {
+                notEkle(
+                    p[5], p[6],
+                    std::make_unique<Odev>(
+                        p[1], std::stod(p[2]), std::stod(p[3]), std::stoi(p[4])
+                    )
+                );
+            } else if (etiket == "PROJE" && p.size() == 7) {
+                notEkle(
+                    p[5], p[6],
+                    std::make_unique<Proje>(
+                        p[1], std::stod(p[2]), std::stod(p[3]), std::stod(p[4])
+                    )
+                );
+            }
+        } catch (const std::exception&) {
+            // Bozuk satir programi cokertmez, atlanir
+        }
+    }
+
+    return true;
 }
 
 void NotDefteri::ornekVeriEkle() {

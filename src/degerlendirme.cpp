@@ -29,6 +29,12 @@ std::string Sinav::tur() const {
     return "Sinav";
 }
 
+std::string Sinav::dosyaSatiri() const {
+    std::ostringstream out;
+    out << "SINAV;" << ad() << ';' << agirlik() << ';' << hamPuan_;
+    return out.str();
+}
+
 Odev::Odev(std::string ad, double agirlik, double hamPuan, int gecikmeGun)
     : Degerlendirme(std::move(ad), agirlik),
       hamPuan_(hamPuan),
@@ -52,6 +58,12 @@ std::string Odev::detay() const {
     return out.str();
 }
 
+std::string Odev::dosyaSatiri() const {
+    std::ostringstream out;
+    out << "ODEV;" << ad() << ';' << agirlik() << ';' << hamPuan_ << ';' << gecikmeGun_;
+    return out.str();
+}
+
 Proje::Proje(std::string ad, double agirlik, double raporPuani, double sunumPuani)
     : Degerlendirme(std::move(ad), agirlik),
       raporPuani_(raporPuani),
@@ -69,6 +81,12 @@ std::string Proje::tur() const {
 std::string Proje::detay() const {
     std::ostringstream out;
     out << "(rapor " << raporPuani_ << ", sunum " << sunumPuani_ << ")";
+    return out.str();
+}
+
+std::string Proje::dosyaSatiri() const {
+    std::ostringstream out;
+    out << "PROJE;" << ad() << ';' << agirlik() << ';' << raporPuani_ << ';' << sunumPuani_;
     return out.str();
 }
 

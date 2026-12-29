@@ -1,6 +1,7 @@
 #include "degerlendirme.hpp"
 #include "ders_kaydi.hpp"
 #include "ders_tanimi.hpp"
+#include "hatalar.hpp"
 #include "karne.hpp"
 #include "liste.hpp"
 #include "not_defteri.hpp"
@@ -8,6 +9,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <cstdio>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -211,6 +213,71 @@ void testNotDefteriVeOrnekVeri() {
     assert(!yok.gecerli);
 }
 
+void testHataSiniflari() {
+    okul::NotDefteri defter;
+    defter.ornekVeriEkle();
+
+    // Olmayan ogrenci -> OgrenciBulunamadi
+    bool yakalandi = false;
+    try {
+        (void)defter.karneGetir("999999999");
+    } catch (const okul::OgrenciBulunamadi&) {
+        yakalandi = true;
+    }
+    assert(yakalandi);
+
+    // Agirlik 100'u gecerse -> AgirlikHatasi
+    yakalandi = false;
+    try {
+        defter.notEkleKontrollu(
+            "202612345", "BILB2001",
+            std::make_unique<okul::Sinav>("Ek Sinav", 20.0, 90.0)
+        );
+    } catch (const okul::AgirlikHatasi&) {
+        yakalandi = true;
+    }
+    assert(yakalandi);
+
+    // Bos degerlendirme -> GecersizNot (taban NotDefteriHatasi ile yakalanabilir)
+    yakalandi = false;
+    try {
+        defter.notEkleKontrollu("202612345", "BILB2001", nullptr);
+    } catch (const okul::NotDefteriHatasi&) {
+        yakalandi = true;
+    }
+    assert(yakalandi);
+}
+
+void testDosyaKaydetYukle() {
+    const std::string dosyaAdi = "gecici_test_kayit.txt";
+
+    okul::NotDefteri kaynak;
+    kaynak.ornekVeriEkle();
+    assert(kaynak.kaydet(dosyaAdi));
+
+    okul::NotDefteri yuklenen;
+    assert(yuklenen.yukle(dosyaAdi));
+    assert(yuklenen.ogrenciler().boyut() == 3);
+    assert(yuklenen.dersler().size() == 2);
+
+    const okul::Karne& ahmetKarne = yuklenen.karneGetir("202612345");
+    assert(yakinMi(ahmetKarne.gano(), 3.0));
+    const okul::DersKaydi* ahmetYg = ahmetKarne.dersBul("BILB2001");
+    assert(ahmetYg != nullptr);
+    assert(yakinMi(ahmetYg->ortalama(), 82.4));
+
+    okul::DersRaporu rapor = yuklenen.dersRaporu("BILB2001");
+    assert(rapor.gecerli);
+    assert(rapor.ogrenciSayisi == 3);
+    assert(yakinMi(rapor.enYuksek, 92.2));
+    assert(yakinMi(rapor.enDusuk, 64.4));
+
+    // Olmayan dosya acilamaz
+    assert(!yuklenen.yukle("olmayan_dosya_xyz.txt"));
+
+    std::remove(dosyaAdi.c_str());
+}
+
 int main() {
     testOgrenciDogrulama();
     testOgrenciOperatorler();
@@ -220,6 +287,8 @@ int main() {
     testHarfNotuVeKarne();
     testListeSablonu();
     testNotDefteriVeOrnekVeri();
-    std::cout << "Tum 3. Aksam testleri gecti!\n";
+    testHataSiniflari();
+    testDosyaKaydetYukle();
+    std::cout << "Tum 4. Aksam testleri gecti!\n";
     return 0;
 }

@@ -12,6 +12,7 @@ public:
     virtual double puan() const = 0;
     virtual std::string tur() const = 0;
     virtual std::string detay() const { return ""; }
+    virtual std::string dosyaSatiri() const = 0;
 
     const std::string& ad() const { return ad_; }
     double agirlik() const { return agirlik_; }
@@ -27,6 +28,7 @@ public:
 
     double puan() const override;
     std::string tur() const override;
+    std::string dosyaSatiri() const override;
 
 private:
     double hamPuan_;
@@ -39,6 +41,7 @@ public:
     double puan() const override;
     std::string tur() const override;
     std::string detay() const override;
+    std::string dosyaSatiri() const override;
 
     double hamPuan() const { return hamPuan_; }
     int gecikmeGun() const { return gecikmeGun_; }
@@ -55,6 +58,7 @@ public:
     double puan() const override;
     std::string tur() const override;
     std::string detay() const override;
+    std::string dosyaSatiri() const override;
 
     double raporPuani() const { return raporPuani_; }
     double sunumPuani() const { return sunumPuani_; }

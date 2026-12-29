@@ -3,6 +3,7 @@
 #include "degerlendirme.hpp"
 #include "ders_kaydi.hpp"
 #include "ders_tanimi.hpp"
+#include "hatalar.hpp"
 #include "karne.hpp"
 #include "liste.hpp"
 #include "ogrenci.hpp"
@@ -41,11 +42,21 @@ public:
         const std::string& dersKodu,
         std::unique_ptr<Degerlendirme> degerlendirme
     );
+    void notEkleKontrollu(
+        const std::string& ogrenciNo,
+        const std::string& dersKodu,
+        std::unique_ptr<Degerlendirme> degerlendirme
+    );
 
     const Karne* karneBul(const std::string& ogrenciNo) const;
     Karne* karneBul(const std::string& ogrenciNo);
+    const Karne& karneGetir(const std::string& ogrenciNo) const;
 
     DersRaporu dersRaporu(const std::string& dersKodu) const;
+
+    bool kaydet(const std::string& dosyaYolu) const;
+    bool yukle(const std::string& dosyaYolu);
+    void temizle();
 
     void ornekVeriEkle();
 

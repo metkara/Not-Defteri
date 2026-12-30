@@ -243,6 +243,9 @@ bool NotDefteri::yukle(const std::string& dosyaYolu) {
     temizle();
     std::string satir;
     while (std::getline(dosya, satir)) {
+        if (!satir.empty() && satir.back() == '\r') {
+            satir.pop_back();
+        }
         if (satir.empty()) {
             continue;
         }

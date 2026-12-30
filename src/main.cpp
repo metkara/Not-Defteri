@@ -44,6 +44,9 @@ static std::string satirOku(const std::string& istem) {
     std::string satir;
     std::cout << istem;
     std::getline(std::cin, satir);
+    if (!satir.empty() && satir.back() == '\r') {
+        satir.pop_back();
+    }
     return satir;
 }
 

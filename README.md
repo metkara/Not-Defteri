@@ -8,7 +8,7 @@ Dersleri, öğrencileri ve farklı değerlendirme türlerini (`Sinav`, `Odev`, `
 - **Ahmet Kara**
 
 ## Demo Videosu
-- Demo videosu bağlantısı: *(Son kontrolde eklenecek)*
+- Demo videosu bağlantısı: https://www.youtube.com/watch?v=_J_AIQlgAwc
 
 ## Özellikler
 ### Zorunlu Gereksinimler (Z1–Z8)
